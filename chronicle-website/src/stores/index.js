@@ -36,7 +36,8 @@ export const useMainStore = defineStore('main', {
       totalVisits: 1234,
       todayVisits: 56,
       pageViews: 3456,
-      visitors: []
+      visitors: [],
+      lastResetDate: new Date().toDateString()
     },
     // 用户认证
     isAuthenticated: false
@@ -74,6 +75,13 @@ export const useMainStore = defineStore('main', {
     
     // 流量统计
     trackVisit() {
+      // Reset todayVisits if it's a new day
+      const today = new Date().toDateString()
+      if (this.analytics.lastResetDate !== today) {
+        this.analytics.todayVisits = 0
+        this.analytics.lastResetDate = today
+      }
+      
       this.analytics.totalVisits++
       this.analytics.todayVisits++
       this.analytics.pageViews++
@@ -94,7 +102,8 @@ export const useMainStore = defineStore('main', {
     
     // 认证
     login(username, password) {
-      // 简单的认证逻辑 (实际应用中应该调用后端API)
+      // 简单的认证逻辑 (演示用途 - 实际应用中应该调用后端API)
+      // TODO: Replace with secure backend authentication
       if (username === 'admin' && password === 'admin123') {
         this.isAuthenticated = true
         localStorage.setItem('isAuthenticated', 'true')

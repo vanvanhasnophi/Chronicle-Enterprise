@@ -68,11 +68,6 @@ const route = useRoute()
 const router = useRouter()
 const store = useMainStore()
 
-// 检查认证状态
-if (!store.isAuthenticated) {
-  router.push('/admin/login')
-}
-
 const currentRoute = computed(() => route.path)
 
 const pageTitle = computed(() => {
