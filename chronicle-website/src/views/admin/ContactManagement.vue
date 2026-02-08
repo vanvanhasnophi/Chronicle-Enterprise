@@ -12,8 +12,12 @@
       </template>
 
       <el-form :model="form" label-width="120px">
-        <el-form-item label="公司名称">
-          <el-input v-model="form.company" placeholder="请输入公司名称" />
+        <el-form-item label="展示名称">
+          <el-input v-model="form.displayName" placeholder="请输入网站展示名称（显示在左上角）" />
+        </el-form-item>
+
+        <el-form-item label="公司全名">
+          <el-input v-model="form.fullName" placeholder="请输入公司注册全名" />
         </el-form-item>
 
         <el-form-item label="地址">
@@ -39,7 +43,8 @@
         <span>联系信息预览</span>
       </template>
       <el-descriptions :column="1" border>
-        <el-descriptions-item label="公司名称">{{ form.company }}</el-descriptions-item>
+        <el-descriptions-item label="展示名称">{{ form.displayName }}</el-descriptions-item>
+        <el-descriptions-item label="公司全名">{{ form.fullName }}</el-descriptions-item>
         <el-descriptions-item label="地址">{{ form.address }}</el-descriptions-item>
         <el-descriptions-item label="联系电话">{{ form.phone }}</el-descriptions-item>
         <el-descriptions-item label="电子邮箱">{{ form.email }}</el-descriptions-item>
@@ -58,7 +63,8 @@ import { Select } from '@element-plus/icons-vue'
 const store = useMainStore()
 
 const form = ref({
-  company: '',
+  displayName: '',
+  fullName: '',
   address: '',
   phone: '',
   email: '',
@@ -70,7 +76,7 @@ onMounted(() => {
 })
 
 const saveContact = () => {
-  if (!form.value.company || !form.value.address || !form.value.phone || !form.value.email) {
+  if (!form.value.displayName || !form.value.fullName || !form.value.address || !form.value.phone || !form.value.email) {
     ElMessage.warning('请填写完整信息')
     return
   }

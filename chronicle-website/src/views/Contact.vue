@@ -13,7 +13,7 @@
             <h2>联系信息</h2>
             <div class="info-item">
               <strong>公司名称：</strong>
-              <span>{{ contactInfo.company }}</span>
+              <span>{{ contactInfo.fullName }}</span>
             </div>
             <div class="info-item">
               <strong>地址：</strong>
@@ -93,8 +93,8 @@ const handleSubmit = () => {
 
 <style scoped>
 .page-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  color: #333;
   padding: 4rem 2rem;
   text-align: center;
 }

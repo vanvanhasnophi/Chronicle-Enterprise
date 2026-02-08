@@ -2,10 +2,11 @@
   <div>
     <Navbar />
     <div class="home">
-      <section class="hero">
+      <!-- Type 1: Text Hero -->
+      <section v-if="homepageConfig.layoutType === 'type1'" class="hero">
         <div class="hero-content">
-          <h1 class="hero-title">欢迎来到 Chronicle Enterprise</h1>
-          <p class="hero-subtitle">打造卓越企业解决方案</p>
+          <h1 class="hero-title">{{ homepageConfig.heroTitle }}</h1>
+          <p class="hero-subtitle">{{ homepageConfig.heroSubtitle }}</p>
           <div class="hero-buttons">
             <router-link to="/products" class="btn btn-primary">查看产品</router-link>
             <router-link to="/contact" class="btn btn-secondary">联系我们</router-link>
@@ -13,25 +14,25 @@
         </div>
       </section>
 
-      <section class="features">
+      <!-- Type 2: Carousel Hero -->
+      <div v-else-if="homepageConfig.layoutType === 'type2'" class="home-carousel">
+        <el-carousel height="600px">
+          <el-carousel-item v-for="(item, index) in homepageConfig.carouselImages" :key="index">
+            <div class="carousel-content" :style="{ backgroundImage: 'url(' + item.url + ')' }">
+              <div class="carousel-text" v-if="item.text">
+                <h2>{{ item.text }}</h2>
+              </div>
+            </div>
+          </el-carousel-item>
+        </el-carousel>
+      </div>
+
+      <!-- Feature/Intro Section (Company Intro) -->
+      <section class="company-intro">
         <div class="container">
-          <h2 class="section-title">为什么选择我们</h2>
-          <div class="feature-grid">
-            <div class="feature-card">
-              <div class="feature-icon">🚀</div>
-              <h3>高效创新</h3>
-              <p>持续创新，为客户提供最前沿的技术解决方案</p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon">💎</div>
-              <h3>品质保证</h3>
-              <p>严格的质量控制，确保每个产品都达到最高标准</p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon">🤝</div>
-              <h3>贴心服务</h3>
-              <p>专业的客户服务团队，随时为您提供支持</p>
-            </div>
+          <h2 class="section-title">公司简介</h2>
+          <div class="intro-content">
+            <p>{{ homepageConfig.companyIntro }}</p>
           </div>
         </div>
       </section>
@@ -63,15 +64,69 @@ import Navbar from '@/components/frontend/Navbar.vue'
 import Footer from '@/components/frontend/Footer.vue'
 
 const store = useMainStore()
-const { products } = storeToRefs(store)
+const { products, homepageConfig } = storeToRefs(store)
 </script>
 
 <style scoped>
 .hero {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: #ffffff;
+  color: #333;
   padding: 8rem 2rem;
   text-align: center;
+}
+/* ... existing styles ... */
+.company-intro {
+  background: #f9f9f9;
+  padding: 4rem 0;
+}
+
+.intro-content {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: #555;
+  white-space: pre-wrap; /* Preserve line breaks */
+}
+
+/* Carousel Styles */
+.home-carousel {
+  margin-bottom: 2rem;
+}
+
+.carousel-content {
+  height: 100%;
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.carousel-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4); /* Overlay for readability */
+}
+
+.carousel-text {
+  position: relative;
+  z-index: 1;
+  color: white;
+  text-align: center;
+}
+
+.carousel-text h2 {
+  font-size: 3rem;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
 }
 
 .hero-content {
@@ -109,24 +164,25 @@ const { products } = storeToRefs(store)
 }
 
 .btn-primary {
-  background: white;
-  color: #667eea;
+  background: #333;
+  color: white;
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  background: #000;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
 
 .btn-secondary {
   background: transparent;
-  color: white;
-  border: 2px solid white;
+  color: #333;
+  border: 2px solid #333;
 }
 
 .btn-secondary:hover {
-  background: white;
-  color: #667eea;
+  background: #333;
+  color: white;
 }
 
 .features,

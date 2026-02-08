@@ -3,7 +3,7 @@
     <div class="container">
       <div class="footer-content">
         <div class="footer-section">
-          <h3>{{ contactInfo.company }}</h3>
+          <h3>{{ contactInfo.fullName }}</h3>
           <p>{{ contactInfo.address }}</p>
         </div>
         <div class="footer-section">
@@ -22,7 +22,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; 2024 Chronicle Enterprise. All rights reserved.</p>
+        <p>&copy; 2026 {{ contactInfo.fullName }}. All rights reserved.</p>
       </div>
     </div>
   </footer>
@@ -38,10 +38,11 @@ const { contactInfo } = storeToRefs(store)
 
 <style scoped>
 .footer {
-  background: #2c3e50;
-  color: white;
+  background: #f9f9f9;
+  color: #333;
   padding: 3rem 0 1rem;
   margin-top: 4rem;
+  border-top: 1px solid #eaeaea;
 }
 
 .container {
@@ -60,7 +61,7 @@ const { contactInfo } = storeToRefs(store)
 .footer-section h3,
 .footer-section h4 {
   margin-bottom: 1rem;
-  color: #64b5f6;
+  color: #333;
 }
 
 .footer-section p {
@@ -73,18 +74,18 @@ const { contactInfo } = storeToRefs(store)
 }
 
 .footer-section a {
-  color: white;
+  color: #555;
   text-decoration: none;
   transition: color 0.3s;
 }
 
 .footer-section a:hover {
-  color: #64b5f6;
+  color: #000;
 }
 
 .footer-bottom {
   text-align: center;
   padding-top: 2rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid #eaeaea;
 }
 </style>

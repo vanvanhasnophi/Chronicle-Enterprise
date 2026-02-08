@@ -1,0 +1,3 @@
+server/data/config.json
+server/data/uploads/*
+run.sh

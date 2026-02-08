@@ -1,31 +1,26 @@
 import { defineStore } from 'pinia'
+import CryptoJS from 'crypto-js'
+import axios from 'axios'
+
+// SHA-256 hashing helper
+const hashString = async (str) => {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(str);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+};
 
 export const useMainStore = defineStore('main', {
   state: () => ({
     // 产品数据
     products: [
-      {
-        id: 1,
-        title: '产品一',
-        image: 'https://via.placeholder.com/400x300/4CAF50/ffffff?text=Product+1',
-        description: '这是我们的第一个产品，具有优秀的性能和可靠性。'
-      },
-      {
-        id: 2,
-        title: '产品二',
-        image: 'https://via.placeholder.com/400x300/2196F3/ffffff?text=Product+2',
-        description: '这是我们的第二个产品，专注于创新和用户体验。'
-      },
-      {
-        id: 3,
-        title: '产品三',
-        image: 'https://via.placeholder.com/400x300/FF9800/ffffff?text=Product+3',
-        description: '这是我们的第三个产品，为客户提供最佳解决方案。'
-      }
+      // Default initial state, will be overwritten by API fetch
     ],
     // 联系信息
     contactInfo: {
-      company: 'Chronicle Enterprise',
+      displayName: 'Chronicle Enterprise',
+      fullName: 'Chronicle Enterprise Co., Ltd.',
       address: '中国北京市朝阳区某某大厦1001室',
       phone: '+86 10 1234 5678',
       email: 'info@chronicle.com',
@@ -33,17 +28,64 @@ export const useMainStore = defineStore('main', {
     },
     // 流量统计
     analytics: {
-      totalVisits: 1234,
-      todayVisits: 56,
-      pageViews: 3456,
+      totalVisits: 0,
+      todayVisits: 0,
+      pageViews: 0,
       visitors: [],
-      lastResetDate: new Date().toDateString()
+      lastResetDate: new Date().toDateString(),
+    },
+    // 主页配置
+    homepageConfig: {
+      layoutType: 'type1',
+      heroTitle: 'Chronicle Enterprise',
+      heroSubtitle: '打造卓越企业解决方案',
+      carouselImages: [],
+      companyIntro: ''
     },
     // 用户认证
     isAuthenticated: false
   }),
   
   actions: {
+    // API Interactors
+    async loadConfig() {
+      try {
+        // Try fetching config from server API
+        const response = await axios.get('/api/config');
+        const data = response.data;
+        
+        if (data) {
+          if (data.products) this.products = data.products;
+          if (data.contactInfo) this.contactInfo = { ...this.contactInfo, ...data.contactInfo };
+          if (data.homepageConfig) this.homepageConfig = { ...this.homepageConfig, ...data.homepageConfig };
+          if (data.analytics) {
+             const loadedAnalytics = data.analytics;
+             if (!loadedAnalytics.visitors) loadedAnalytics.visitors = [];
+             this.analytics = { ...this.analytics, ...loadedAnalytics };
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load config from server:', error);
+        // Fallback or just stay with defaults
+      }
+      
+      this.checkAuth();
+    },
+
+    async saveConfig() {
+      try {
+        const payload = {
+          products: this.products,
+          contactInfo: this.contactInfo,
+          homepageConfig: this.homepageConfig,
+          analytics: this.analytics
+        };
+        await axios.post('/api/save-config', payload);
+      } catch (error) {
+        console.error('Failed to save config to server:', error);
+      }
+    },
+
     // 产品管理
     addProduct(product) {
       const newProduct = {
@@ -51,26 +93,26 @@ export const useMainStore = defineStore('main', {
         ...product
       }
       this.products.push(newProduct)
-      this.saveToLocalStorage()
+      this.saveConfig()
     },
     
     updateProduct(id, updatedProduct) {
       const index = this.products.findIndex(p => p.id === id)
       if (index !== -1) {
         this.products[index] = { ...this.products[index], ...updatedProduct }
-        this.saveToLocalStorage()
+        this.saveConfig()
       }
     },
     
     deleteProduct(id) {
       this.products = this.products.filter(p => p.id !== id)
-      this.saveToLocalStorage()
+      this.saveConfig()
     },
     
     // 联系信息管理
     updateContactInfo(info) {
       this.contactInfo = { ...this.contactInfo, ...info }
-      this.saveToLocalStorage()
+      this.saveConfig()
     },
     
     // 流量统计
@@ -97,19 +139,44 @@ export const useMainStore = defineStore('main', {
         this.analytics.visitors = this.analytics.visitors.slice(-100)
       }
       
-      this.saveToLocalStorage()
+      // Important: analytics update frequency might be high, consider debounce in real apps
+      // For this demo, we save directly
+      this.saveConfig()
     },
-    
+
     // 认证
-    login(username, password) {
-      // 简单的认证逻辑 (演示用途 - 实际应用中应该调用后端API)
-      // TODO: Replace with secure backend authentication
-      if (username === 'admin' && password === 'admin123') {
+    async login(username, password) {
+      const usernameHash = await hashString(username);
+      const passwordHash = await hashString(password);
+
+      const targetUserHash = import.meta.env.VITE_ADMIN_USER_HASH;
+      
+      const storedPassHash = localStorage.getItem('adminPassHash');
+      const targetPassHash = storedPassHash || import.meta.env.VITE_ADMIN_PASS_HASH;
+
+      if (usernameHash === targetUserHash && passwordHash === targetPassHash) {
         this.isAuthenticated = true
         localStorage.setItem('isAuthenticated', 'true')
         return true
       }
       return false
+    },
+
+    async changePassword(oldPassword, newPassword) {
+      const oldPasswordHash = await hashString(oldPassword);
+      
+      const storedPassHash = localStorage.getItem('adminPassHash');
+      const currentPassHash = storedPassHash || import.meta.env.VITE_ADMIN_PASS_HASH;
+      
+      if (oldPasswordHash !== currentPassHash) {
+        return false;
+      }
+      
+      const newPasswordHash = await hashString(newPassword);
+      localStorage.setItem('adminPassHash', newPasswordHash);
+      // We don't save password hash to server config public file for security reasons
+      // unless specifically requested. We keep it in localstorage or env.
+      return true;
     },
     
     logout() {
@@ -121,30 +188,8 @@ export const useMainStore = defineStore('main', {
       this.isAuthenticated = localStorage.getItem('isAuthenticated') === 'true'
     },
     
-    // 本地存储
-    saveToLocalStorage() {
-      localStorage.setItem('products', JSON.stringify(this.products))
-      localStorage.setItem('contactInfo', JSON.stringify(this.contactInfo))
-      localStorage.setItem('analytics', JSON.stringify(this.analytics))
-    },
-    
-    loadFromLocalStorage() {
-      const products = localStorage.getItem('products')
-      if (products) {
-        this.products = JSON.parse(products)
-      }
-      
-      const contactInfo = localStorage.getItem('contactInfo')
-      if (contactInfo) {
-        this.contactInfo = JSON.parse(contactInfo)
-      }
-      
-      const analytics = localStorage.getItem('analytics')
-      if (analytics) {
-        this.analytics = JSON.parse(analytics)
-      }
-      
-      this.checkAuth()
-    }
+    // Removed encryption/localStorage logic in favor of server API
+    /* loadFromLocalStorage() { ... } replaced by loadConfig() */
+    /* saveToLocalStorage() { ... } replaced by saveConfig() */
   }
 })

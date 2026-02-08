@@ -16,7 +16,7 @@ app.use(ElementPlus)
 
 // 初始化数据
 const store = useMainStore()
-store.loadFromLocalStorage()
+store.loadConfig()
 
 // 追踪访问
 router.afterEach(() => {

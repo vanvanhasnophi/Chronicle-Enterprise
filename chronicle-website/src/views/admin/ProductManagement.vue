@@ -46,7 +46,17 @@
           <el-input v-model="form.title" placeholder="请输入产品标题" />
         </el-form-item>
         <el-form-item label="图片链接">
-          <el-input v-model="form.image" placeholder="请输入图片链接" />
+          <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+            <el-input v-model="form.image" placeholder="请输入图片链接或上传" />
+            <el-upload
+              action="/api/upload"
+              :show-file-list="false"
+              :on-success="handleUploadSuccess"
+              :before-upload="beforeUpload"
+            >
+              <el-button type="primary">上传</el-button>
+            </el-upload>
+          </div>
           <div v-if="form.image" style="margin-top: 10px;">
             <img :src="form.image" alt="预览" style="max-width: 100%; max-height: 200px; border-radius: 5px;">
           </div>
@@ -110,6 +120,26 @@ const editProduct = (product) => {
     description: product.description
   }
   dialogVisible.value = true
+}
+
+const handleUploadSuccess = (response) => {
+  if (response.url) {
+    form.value.image = response.url
+    ElMessage.success('上传成功')
+  } else {
+    ElMessage.error('上传失败')
+  }
+}
+
+const beforeUpload = (rawFile) => {
+  if (rawFile.type !== 'image/jpeg' && rawFile.type !== 'image/png') {
+    ElMessage.error('图片必须是 JPG 或 PNG 格式!')
+    return false
+  } else if (rawFile.size / 1024 / 1024 > 5) {
+    ElMessage.error('图片大小不能超过 5MB!')
+    return false
+  }
+  return true
 }
 
 const saveProduct = () => {

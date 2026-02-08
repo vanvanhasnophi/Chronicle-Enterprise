@@ -49,8 +49,15 @@ const router = createRouter({
           name: 'admin-analytics',
           component: () => import('../views/admin/Analytics.vue'),
           meta: { requiresAuth: true }
+        },
+        {
+          path: 'homepage',
+          name: 'admin-homepage',
+          component: () => import('../views/admin/HomepageConfig.vue'),
+          meta: { requiresAuth: true }
         }
       ]
+
     },
     {
       path: '/admin/login',

@@ -27,12 +27,6 @@
           </div>
           
           <button type="submit" class="btn btn-primary">登录</button>
-          
-          <div class="demo-info">
-            <p>演示账号：</p>
-            <p>用户名: admin</p>
-            <p>密码: admin123</p>
-          </div>
         </form>
       </div>
     </div>
@@ -51,8 +45,8 @@ const store = useMainStore()
 const username = ref('')
 const password = ref('')
 
-const handleLogin = () => {
-  if (store.login(username.value, password.value)) {
+const handleLogin = async () => {
+  if (await store.login(username.value, password.value)) {
     ElMessage.success('登录成功！')
     router.push('/admin/dashboard')
   } else {
@@ -67,7 +61,7 @@ const handleLogin = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #f5f5f5;
 }
 
 .login-container {
@@ -91,7 +85,7 @@ const handleLogin = () => {
 
 .subtitle {
   text-align: center;
-  color: #667eea;
+  color: #666;
   margin-bottom: 2rem;
   font-size: 1.2rem;
 }
@@ -137,13 +131,14 @@ const handleLogin = () => {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #333;
   color: white;
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  background: #000;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
 .demo-info {

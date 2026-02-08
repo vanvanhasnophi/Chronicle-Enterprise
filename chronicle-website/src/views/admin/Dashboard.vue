@@ -83,6 +83,10 @@
               <el-icon><Link /></el-icon>
               访问前台
             </el-button>
+            <el-button type="warning" @click="handleExportEncryptedData">
+              <el-icon><Key /></el-icon>
+              导出部署数据
+            </el-button>
           </div>
         </el-card>
       </el-col>
@@ -121,19 +125,61 @@
         </el-card>
       </el-col>
     </el-row>
+
+    <!-- 导出数据弹窗 -->
+    <el-dialog
+      v-model="showExportDialog"
+      title="导出加密部署数据"
+      width="600px"
+    >
+      <p style="margin-bottom: 1rem; color: #666;">
+        请将下方生成的加密字符串复制到您的部署环境配置文件 (.env) 中的 <code>VITE_APP_ENCRYPTED_DATA</code> 字段。
+      </p>
+      <el-input
+        v-model="encryptedDataString"
+        :rows="10"
+        type="textarea"
+        readonly
+      />
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showExportDialog = false">关闭</el-button>
+          <el-button type="primary" @click="copyToClipboard">
+            <el-icon style="margin-right: 5px"><CopyDocument /></el-icon>
+            复制内容
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useMainStore } from '@/stores'
 import { storeToRefs } from 'pinia'
-import { View, User, Document, Box, Plus, Edit, DataAnalysis, Link } from '@element-plus/icons-vue'
+import { View, User, Document, Box, Plus, Edit, DataAnalysis, Link, Key, CopyDocument } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 
 const store = useMainStore()
 const { analytics, products } = storeToRefs(store)
 
+const showExportDialog = ref(false)
+const encryptedDataString = ref('')
+
+const handleExportEncryptedData = () => {
+  encryptedDataString.value = store.getEncryptedData()
+  showExportDialog.value = true
+}
+
+const copyToClipboard = () => {
+  navigator.clipboard.writeText(encryptedDataString.value).then(() => {
+    ElMessage.success('已复制到剪贴板')
+  })
+}
+
 const recentVisitors = computed(() => {
+  if (!analytics.value || !analytics.value.visitors) return []
   return analytics.value.visitors.slice(-10).reverse().map(v => ({
     page: v.page,
     time: new Date(v.timestamp).toLocaleString('zh-CN')

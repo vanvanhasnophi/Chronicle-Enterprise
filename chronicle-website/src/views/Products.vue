@@ -39,8 +39,8 @@ const { products } = storeToRefs(store)
 
 <style scoped>
 .page-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  color: #333;
   padding: 4rem 2rem;
   text-align: center;
 }

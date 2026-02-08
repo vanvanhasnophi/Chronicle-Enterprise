@@ -2,22 +2,49 @@
   <nav class="navbar">
     <div class="container">
       <router-link to="/" class="logo">
-        Chronicle Enterprise
+        {{ contactInfo.displayName }}
       </router-link>
-      <ul class="nav-links">
-        <li><router-link to="/">首页</router-link></li>
-        <li><router-link to="/products">产品展示</router-link></li>
-        <li><router-link to="/contact">联系我们</router-link></li>
-        <li><router-link to="/admin/login" class="admin-link">管理后台</router-link></li>
+
+      <div class="menu-toggle" :class="{ 'is-active': isMenuOpen }" @click="toggleMenu">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+
+      <ul class="nav-links" :class="{ 'active': isMenuOpen }">
+        <li><router-link to="/" @click="closeMenu">首页</router-link></li>
+        <li><router-link to="/products" @click="closeMenu">产品展示</router-link></li>
+        <li><router-link to="/contact" @click="closeMenu">联系我们</router-link></li>
       </ul>
     </div>
   </nav>
 </template>
 
+<script setup>
+import { ref } from 'vue'
+import { useMainStore } from '@/stores'
+import { storeToRefs } from 'pinia'
+
+const store = useMainStore()
+const { contactInfo } = storeToRefs(store)
+
+const isMenuOpen = ref(false)
+
+const toggleMenu = () => {
+  isMenuOpen.value = !isMenuOpen.value
+}
+
+const closeMenu = () => {
+  isMenuOpen.value = false
+}
+</script>
+
 <style scoped>
 .navbar {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid #eaeaea;
   padding: 1rem 0;
   position: sticky;
   top: 0;
@@ -36,7 +63,7 @@
 .logo {
   font-size: 1.5rem;
   font-weight: bold;
-  color: white;
+  color: #333;
   text-decoration: none;
   transition: transform 0.3s;
 }
@@ -52,7 +79,7 @@
 }
 
 .nav-links a {
-  color: white;
+  color: #333;
   text-decoration: none;
   font-weight: 500;
   transition: all 0.3s;
@@ -61,14 +88,71 @@
 }
 
 .nav-links a:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #f5f5f5;
 }
 
 .nav-links a.router-link-active {
-  background: rgba(255, 255, 255, 0.3);
+  background: #f0f0f0;
 }
 
 .admin-link {
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid #ddd;
+}
+
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 30px;
+  height: 21px;
+  cursor: pointer;
+}
+
+.bar {
+  height: 3px;
+  width: 100%;
+  background-color: #333;
+  border-radius: 3px;
+  transition: all 0.3s ease;
+}
+
+@media (max-width: 750px) {
+  .menu-toggle {
+    display: flex;
+  }
+
+  /* Hamburger animation */
+  .menu-toggle.is-active .bar:nth-child(1) {
+    transform: translateY(9px) rotate(45deg);
+  }
+  .menu-toggle.is-active .bar:nth-child(2) {
+    opacity: 0;
+  }
+  .menu-toggle.is-active .bar:nth-child(3) {
+    transform: translateY(-9px) rotate(-45deg);
+  }
+
+  .nav-links {
+    position: fixed;
+    top: 60px; /* Approximate navbar height */
+    left: 100%;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    width: 100%;
+    height: calc(100vh - 60px);
+    text-align: center;
+    transition: 0.3s;
+    gap: 0;
+    padding: 2rem 0;
+  }
+
+  .nav-links.active {
+    left: 0;
+  }
+
+  .nav-links li {
+    margin: 1.5rem 0;
+  }
 }
 </style>
